@@ -1,0 +1,972 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Escolar CIEBTEC - Governo do Estado da Bahia</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --azul-bahia: #003399;
+      --vermelho-bahia: #D50000;
+      --branco: #FFFFFF;
+      --cinza-fundo: #F0F4F8;
+      --cinza-borda: #E2E8F0;
+      --texto-escuro: #1A202C;
+      --texto-suave: #4A5568;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--cinza-fundo);
+      color: var(--texto-escuro);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--azul-bahia) 0%, #001F66 100%);
+      color: var(--branco);
+      border-bottom: 5px solid var(--vermelho-bahia);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .header-top {
+      background-color: rgba(0,0,0,0.2);
+      padding: 6px 20px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-svg {
+      height: 48px;
+      width: auto;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .brand-titles h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--branco);
+      line-height: 1.2;
+    }
+
+    .brand-titles p {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      font-weight: 300;
+    }
+
+    nav {
+      background-color: var(--branco);
+      border-bottom: 1px solid var(--cinza-borda);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 0 10px;
+      scrollbar-width: none;
+    }
+
+    .nav-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--texto-suave);
+      border: none;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      border-bottom: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn:hover {
+      color: var(--azul-bahia);
+      background-color: rgba(0, 51, 153, 0.04);
+    }
+
+    .nav-btn.active {
+      color: var(--vermelho-bahia);
+      border-bottom-color: var(--vermelho-bahia);
+      background-color: rgba(213, 0, 0, 0.04);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 25px auto;
+      padding: 0 20px;
+      flex: 1;
+      width: 100%;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out forwards;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--branco);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      border: 1px solid var(--cinza-borda);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--azul-bahia);
+    }
+
+    .card.danger::before {
+      background: var(--vermelho-bahia);
+    }
+
+    .card h2 {
+      color: var(--azul-bahia);
+      font-size: 1.3rem;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero {
+      background: linear-gradient(rgba(0, 51, 153, 0.9), rgba(0, 31, 102, 0.95));
+      color: var(--branco);
+      padding: 35px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 6px 16px rgba(0,51,153,0.15);
+    }
+
+    .hero h2 {
+      color: var(--branco);
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.9;
+      max-width: 700px;
+      line-height: 1.5;
+    }
+
+    .day-selector {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      padding-bottom: 5px;
+      scrollbar-width: none;
+    }
+
+    .day-selector::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-btn {
+      background: #F8FAFC;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--texto-suave);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .day-btn.active {
+      background: var(--azul-bahia);
+      color: var(--branco);
+      border-color: var(--azul-bahia);
+    }
+
+    .item-cards-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .custom-card-item {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 12px;
+      padding: 18px;
+      border-left: 5px solid var(--azul-bahia);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .custom-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--cinza-borda);
+    }
+
+    .custom-card-header .time {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--azul-bahia);
+    }
+
+    .custom-card-header .title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+    }
+
+    .custom-card-body {
+      font-size: 0.95rem;
+      color: var(--texto-escuro);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .feed-container {
+      max-width: 650px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .insta-post {
+      background: var(--branco);
+      border-radius: 12px;
+      border: 1px solid var(--cinza-borda);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      padding: 16px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #F1F5F9;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .post-author-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--azul-bahia);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.8rem;
+      border: 2px solid var(--vermelho-bahia);
+    }
+
+    .post-author {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .post-date {
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+    }
+
+    .post-caption {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--texto-escuro);
+      white-space: pre-line;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #CBD5E0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: white;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--azul-bahia);
+      color: var(--branco);
+    }
+
+    .btn-danger {
+      background: var(--vermelho-bahia);
+      color: var(--branco);
+    }
+
+    .btn-delete {
+      background: #FEB2B2;
+      color: #9B2C2C;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      border: 1px solid #FC8181;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    footer {
+      background: #0F172A;
+      color: var(--branco);
+      padding: 25px 20px;
+      margin-top: auto;
+      border-top: 4px solid var(--azul-bahia);
+      font-size: 0.85rem;
+    }
+
+    .badge-gov {
+      background: var(--vermelho-bahia);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.75rem;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--texto-suave);
+      padding: 30px 20px;
+      background: white;
+      border-radius: 12px;
+      border: 1px dashed var(--cinza-borda);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <span>Governo do Estado da Bahia -- Secretaria da Educação (SEC)</span>
+      <span class="badge-gov">Portal Escolar Oficial</span>
+    </div>
+    <div class="header-container">
+      <div class="brand-area">
+        <div class="logo-container">
+          <svg class="logo-svg" viewBox="0 0 600 400" width="60" height="40">
+            <rect width="600" height="400" fill="#ffffff"/>
+            <rect width="600" height="100" fill="#d50000"/>
+            <rect y="200" width="600" height="100" fill="#d50000"/>
+            <rect width="200" height="200" fill="#003399"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>CIEBTEC Ipiaú</h1>
+          <p>Complexo Integrado de Educação Básica Profissional e Tecnológica</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-container">
+      <button class="nav-btn active" onclick="showPage('inicio')">🏠 Início</button>
+      <button class="nav-btn" onclick="showPage('cardapio')">🍽️ Cardápio Semanal</button>
+      <button class="nav-btn" onclick="showPage('horarios')">🕐 Horários das Turmas</button>
+      <button class="nav-btn" onclick="showPage('avisos')">📢 Mural de Avisos</button>
+      <button class="nav-btn" onclick="showPage('postar')">✍️ Publicar Mensagem</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="inicio" class="page active">
+      <div class="hero">
+        <h2>Bem-vindo ao Portal Estudantil do CIEBTEC</h2>
+        <p>Acesse com facilidade o cardápio da merenda escolar, consulte a grade horária atualizada de sua turma com o nome dos professores e fique por dentro de todos os comunicados oficiais.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        <div class="card">
+          <h2>🍽️ Merenda de Hoje</h2>
+          <p><strong>Quarta-feira:</strong> Arroz integral, Feijão tropeiro, Omelete com legumes e Suco de polpa de fruta natural.</p>
+          <br>
+          <button class="btn btn-primary" onclick="showPage('cardapio')">Ver Cardápio Completo</button>
+        </div>
+
+        <div class="card danger">
+          <h2>📢 Mural de Avisos</h2>
+          <p>Acompanhe os comunicados oficiais e recados diretamente publicados pela Direção Escolar.</p>
+          <br>
+          <button class="btn btn-danger" onclick="showPage('avisos')">Acessar Mural de Avisos</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cardapio" class="page">
+      <div class="card">
+        <h2>🍽️ Cardápio da Merenda Escolar</h2>
+        <p style="margin-bottom: 20px; color: var(--texto-suave);">Cardápio planejado para garantir a melhor nutrição escolar.</p>
+
+        <div class="day-selector">
+          <button class="day-btn active" onclick="selectDayMenu(0, this)">Segunda-feira</button>
+          <button class="day-btn" onclick="selectDayMenu(1, this)">Terça-feira</button>
+          <button class="day-btn" onclick="selectDayMenu(2, this)">Quarta-feira</button>
+          <button class="day-btn" onclick="selectDayMenu(3, this)">Quinta-feira</button>
+          <button class="day-btn" onclick="selectDayMenu(4, this)">Sexta-feira</button>
+        </div>
+
+        <div class="item-cards-container">
+          <div class="custom-card-item">
+            <div class="custom-card-header">
+              <span class="time">10:00</span>
+              <span class="title">🥣 Merenda (Manhã)</span>
+            </div>
+            <div class="custom-card-body" id="food-10">Vitamina de banana e rosquinhas integrais</div>
+          </div>
+
+          <div class="custom-card-item">
+            <div class="custom-card-header">
+              <span class="time">12:00</span>
+              <span class="title">🍲 Almoço</span>
+            </div>
+            <div class="custom-card-body" id="food-12">Arroz, Feijão carioquinha, Frango grelhado ao molho e Salada</div>
+          </div>
+
+          <div class="custom-card-item">
+            <div class="custom-card-header">
+              <span class="time">15:00</span>
+              <span class="title">🍎 Merenda (Tarde)</span>
+            </div>
+            <div class="custom-card-body" id="food-15">Suco natural de laranja e bolo de cenoura</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="horarios" class="page">
+      <div class="card">
+        <h2>🕐 Horário das Turmas</h2>
+        <div style="margin-bottom: 20px;">
+          <label for="turma-select"><strong>Selecione sua Turma:</strong></label>
+          <select id="turma-select" class="form-control" style="max-width: 400px; margin-top: 5px;" onchange="renderSchedule()">
+            <option value="1º ADM T1">1º ADM T1</option>
+            <option value="1º ADM T2">1º ADM T2</option>
+            <option value="1º INFO T1">1º INFO T1</option>
+            <option value="1º INFO T2">1º INFO T2</option>
+            <option value="1º NUTRI">1º NUTRI</option>
+            <option value="1º SB T1">1º SB T1</option>
+            <option value="1º SB T2">1º SB T2</option>
+            <option value="2º A">2º A</option>
+            <option value="2º ADM T1">2º ADM T1</option>
+            <option value="2º ADM T2">2º ADM T2</option>
+            <option value="2º INFO T1">2º INFO T1</option>
+            <option value="2º INFO T2">2º INFO T2</option>
+            <option value="2º SB">2º SB</option>
+            <option value="3º A">3º A</option>
+            <option value="3º B">3º B</option>
+            <option value="3º ADM">3º ADM</option>
+            <option value="3º INFO">3º INFO</option>
+          </select>
+        </div>
+
+        <div class="day-selector">
+          <button class="day-btn day-schedule-btn active" onclick="selectScheduleDay('seg', this)">Segunda-feira</button>
+          <button class="day-btn day-schedule-btn" onclick="selectScheduleDay('ter', this)">Terça-feira</button>
+          <button class="day-btn day-schedule-btn" onclick="selectScheduleDay('qua', this)">Quarta-feira</button>
+          <button class="day-btn day-schedule-btn" onclick="selectScheduleDay('qui', this)">Quinta-feira</button>
+          <button class="day-btn day-schedule-btn" onclick="selectScheduleDay('sex', this)">Sexta-feira</button>
+        </div>
+
+        <div class="item-cards-container" id="schedule-cards-container"></div>
+      </div>
+    </section>
+
+    <section id="avisos" class="page">
+      <div style="text-align: center; margin-bottom: 25px;">
+        <h2 style="color: var(--azul-bahia);">📢 Mural de Avisos & Destaques</h2>
+      </div>
+      <div class="feed-container" id="mural-feed"></div>
+    </section>
+
+    <section id="postar" class="page">
+      <div style="max-width: 600px; margin: 0 auto;" class="card danger">
+        <h2 style="color: var(--vermelho-bahia);">✍️ Nova Postagem</h2>
+        <p style="font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 20px;">Escreva uma mensagem direta para publicar no mural do Supabase.</p>
+
+        <form id="form-publicar">
+          <div class="form-group">
+            <label for="autor-input">Nome ou Setor:</label>
+            <input type="text" id="autor-input" class="form-control" value="Direção Escolar" required>
+          </div>
+          <div class="form-group">
+            <label for="texto-input">Mensagem:</label>
+            <textarea id="texto-input" class="form-control" rows="5" placeholder="Digite o aviso ou comunicado aqui..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-danger" style="width: 100%; justify-content: center;">📤 Publicar Mensagem</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
+      <p>&copy; 2026 Governo do Estado da Bahia -- Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://zpoalknztzsldtuayaab.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpwb2Fsa256dHpzbGR0dWF5YWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTY5ODgsImV4cCI6MjEwMjgzMjk4OH0.5Nqdl0cIb78JW1-G_WN5uLlNfE-FE0vpP_oyVfTxS8k';
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      
+      document.getElementById(pageId).classList.add('active');
+      
+      const activeBtn = Array.from(document.querySelectorAll('.nav-btn')).find(
+        btn => btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(pageId)
+      );
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    const weeklyMenu = [
+      { m10: "Vitamina de banana e rosquinhas integrais", m12: "Arroz, Feijão carioquinha, Frango grelhado e Salada", m15: "Suco natural de laranja e bolo de cenoura" },
+      { m10: "Achocolatado quente e biscoito salgado", m12: "Macarronada com carne moída e Maçã", m15: "Suco de maracujá e pão com queijo" },
+      { m10: "Mingau de aveia com canela", m12: "Arroz integral, Feijão tropeiro e Omelete com legumes", m15: "Suco de goiaba e torradas" },
+      { m10: "Iogurte de morango e granola", m12: "Sopa rica em legumes com carne bovina", m15: "Vitamina de mamão e biscoito" },
+      { m10: "Suco de acerola e pão de queijo", m12: "Arroz branco, Feijão preto, Peixe assado e Farofa", m15: "Salada de frutas da estação" }
+    ];
+
+    function selectDayMenu(index, btnElement) {
+      document.querySelectorAll('#cardapio .day-btn').forEach(btn => btn.classList.remove('active'));
+      if(btnElement) btnElement.classList.add('active');
+
+      const data = weeklyMenu[index];
+      document.getElementById('food-10').innerText = data.m10;
+      document.getElementById('food-12').innerText = data.m12;
+      document.getElementById('food-15').innerText = data.m15;
+    }
+
+    const schedules = {
+      "1º ADM T1": [
+        { time: "07:30", seg: "NOÇ.DIR.ADM (Arlete)", ter: "EST.APROF (Mirian)", qua: "FÍSICA (Jean)", qui: "PORTUGUÊS (Aryana)", sex: "FILOSOFIA (Raabe)" },
+        { time: "08:20", seg: "MATEMÁTICA (Michelle)", ter: "GEOGRAFIA (Paulo Cerq)", qua: "NOÇ.DIR.ADM (Arlete)", qui: "PORTUGUÊS (Aryana)", sex: "ARTE (Dalet)" },
+        { time: "09:10", seg: "MATEMÁTICA (Michelle)", ter: "GEOGRAFIA (Paulo Cerq)", qua: "CONT.G.G.C (Rodrigo)", qui: "EST.APROF (Mirian)", sex: "ADM GERAL (Rose)" },
+        { time: "10:20", seg: "BIOLOGIA (Vinicius)", ter: "GISA (Vanessa)", qua: "CONT.G.G.C (Rodrigo)", qui: "EST.APROF (Mirian)", sex: "ED.FÍSICA (Ademario)" },
+        { time: "11:10", seg: "BIOLOGIA (Vinicius)", ter: "GISA (Vanessa)", qua: "SOCIOLOGIA (Raabe)", qui: "INGLÊS (Ivna)", sex: "GEST.PSS (Rose)" },
+        { time: "13:00", seg: "---", ter: "GEST.PSS (Rose)", qua: "HISTÓRIA (Albione)", qui: "---", sex: "---" },
+        { time: "13:40", seg: "---", ter: "ARTE (Everton)", qua: "QUÍMICA (Daise)", qui: "---", sex: "---" },
+        { time: "14:20", seg: "---", ter: "INIC.CIET (Maianne)", qua: "HIST DA BA (Gean Rodrigo)", qui: "---", sex: "---" },
+        { time: "15:20", seg: "---", ter: "QUÍMICA (Daise)", qua: "HIST DA BA (Gean Rodrigo)", qui: "---", sex: "---" },
+        { time: "16:00", seg: "---", ter: "ADM GERAL (Rose)", qua: "PROJ.TECN.SOC (Élder)", qui: "---", sex: "---" }
+      ],
+      "1º ADM T2": [
+        { time: "07:30", seg: "GEST.PSS (Rose)", ter: "ARTE (Everton)", qua: "CONT.G.G.C (Rodrigo)", qui: "ED DIGT (Maianne)", sex: "ADM GERAL (Rose)" },
+        { time: "08:20", seg: "EST.APROF (Mirian)", ter: "GISA (Vanessa)", qua: "CONT.G.G.C (Rodrigo)", qui: "MATEMÁTICA (Michelle)", sex: "BIOLOGIA (Vinicius)" },
+        { time: "09:10", seg: "MATEMÁTICA (Michelle)", ter: "GISA (Vanessa)", qua: "HIST DA BA (Cristiano)", qui: "PROJ.TECN.SOC (Elder)", sex: "HIST DA BA (Cristiano)" },
+        { time: "10:20", seg: "ADM GERAL (Rose)", ter: "INIC.CIET (Maianne)", qua: "NOÇ.DIR.ADM (Arlete)", qui: "GEOGRAFIA (Paulo Cerq)", sex: "BIOLOGIA (Vinicius)" },
+        { time: "11:10", seg: "---", ter: "GEOGRAFIA (Paulo Cerq)", qua: "NOÇ.DIR.ADM (Arlete)", qui: "ED.FÍSICA (Ademario)", sex: "GEST.PSS (Rose)" },
+        { time: "13:00", seg: "---", ter: "MÍD.DIG (Aryana)", qua: "QUÍMICA (Daise)", qui: "PORTUGUÊS (Otávio)", sex: "---" },
+        { time: "13:40", seg: "---", ter: "MÍD.DIG (Aryana)", qua: "FÍSICA (Jean)", qui: "PORTUGUÊS (Otávio)", sex: "---" },
+        { time: "14:20", seg: "---", ter: "PORTUGUÊS (Otávio)", qua: "FILOSOFIA (Raabe)", qui: "SOCIOLOGIA (Raabe)", sex: "---" },
+        { time: "15:20", seg: "---", ter: "ED DIGT (Maianne)", qua: "INGLÊS (Ivna)", qui: "QUÍMICA (Daise)", sex: "---" },
+        { time: "16:00", seg: "---", ter: "PORTUGUÊS (Otávio)", qua: "HISTÓRIA (Albione)", qui: "EST.APROF (Mirian)", sex: "---" }
+      ],
+      "1º INFO T1": [
+        { time: "07:30", seg: "MATEMÁTICA (Michelle)", ter: "FUND.ARQ.CP (Tiago)", qua: "GEOGRAFIA (Paulo Cerq)", qui: "FILOSOFIA (Raabe)", sex: "EST APROF (Ivna)" },
+        { time: "08:20", seg: "BIOLOGIA (Vinicius)", ter: "QUÍMICA (Daise)", qua: "INGLÊS (Ivna)", qui: "QUÍMICA (Daise)", sex: "SIS.OP (Disney)" },
+        { time: "09:10", seg: "ALGRT (Izael)", ter: "FÍSICA (Jean)", qua: "ALGRT (Izael)", qui: "EST APROF (Ivna)", sex: "SIS.OP (Disney)" },
+        { time: "10:20", seg: "GEOGRAFIA (Paulo Cerq)", ter: "ED.FÍSICA (Ademário)", qua: "SOCIOLOGIA (Raabe)", qui: "EST.APROF (Ivna)", sex: "PROJ.TECN.SOC (Elder)" },
+        { time: "11:10", seg: "FUND.ARQ.CP (Tiago)", ter: "INIC.CIET (Maianne)", qua: "ED.DIGT (Maianne)", qui: "MATEMÁTICA (Michelle)", sex: "HISTÓRIA (Albione)" },
+        { time: "13:00", seg: "RED.CMP (Francismar)", ter: "---", qua: "SOCIOLOGIA (Raabe)", qui: "---", sex: "---" },
+        { time: "13:40", seg: "FUND.ARQ.CP (Tiago)", ter: "---", qua: "SIS.OP (Disney)", qui: "---", sex: "---" },
+        { time: "14:20", seg: "BIOLOGIA (Vinicius)", ter: "---", qua: "ALGRT (Izael)", qui: "---", sex: "---" },
+        { time: "15:20", seg: "INTR.BUCAL (Graziela)", ter: "---", qua: "ALGRT (Izael)", qui: "---", sex: "---" },
+        { time: "16:00", seg: "---", ter: "---", qua: "EST.APROF (Ivna)", qui: "---", sex: "---" }
+      ],
+      "1º INFO T2": [
+        { time: "07:30", seg: "RED.CMP (Francismar)", ter: "ED.DIGT (Maianne)", qua: "INGLÊS (Ivna)", qui: "MATEMÁTICA (Michelle)", sex: "PROJ.TECN.SOC (Elder)" },
+        { time: "08:20", seg: "HIST.DA BA (Arlete)", ter: "INIC CIET (Maianne)", qua: "HISTÓRIA (Albione)", qui: "EST APROF (Ivna)", sex: "EST.APROF (Ivna)" },
+        { time: "09:10", seg: "ED FISICA (Ademario)", ter: "ARTE (Everton)", qua: "HIST.DA BA (Arlete)", qui: "MID DIG (Aryana)", sex: "FILOSOFIA (Raabe)" },
+        { time: "10:20", seg: "PORTUGUÊS (Mirian)", ter: "GEOGRAFIA (Paulo Cerq)", qua: "SIS.OP (Disney)", qui: "MÍD.DIG (Aryana)", sex: "RED.CMP (Francismar)" },
+        { time: "11:10", seg: "PORTUGUÊS (Mirian)", ter: "FÍSICA (Jean)", qua: "QUÍMICA (Daise)", qui: "GEOGRAFIA (Paulo Cerq)", sex: "QUÍMICA (Daise)" },
+        { time: "13:00", seg: "RED.CMP (Francismar)", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "13:40", seg: "FUND.ARQ.CP (Tiago)", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "14:20", seg: "BIOLOGIA (Vinicius)", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "15:20", seg: "BIOLOGIA (Vinicius)", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "16:00", seg: "MATEMATICA (Michelle)", ter: "---", qua: "---", qui: "---", sex: "---" }
+      ],
+      "1º NUTRI": [
+        { time: "07:30", seg: "MICROBIO (Elaine)", ter: "BIOSSEG NUTRI (Elaine)", qua: "HIST DA BA (Arlete)", qui: "QUÍMICA (Daise)", sex: "FILOSOFIA (Cristiano)" },
+        { time: "08:20", seg: "MICROBIO (Elaine)", ter: "BIOSSEG NUTRI (Elaine)", qua: "INIC.CIET (Maianne)", qui: "ED.FÍSICA (Ademario)", sex: "PROJ.TECN.SOC (Elder)" },
+        { time: "09:10", seg: "HIST DA BA (Arlete)", ter: "QUÍMICA (Daise)", qua: "GEOGRAFIA (Paulo Cerq)", qui: "MATEMÁTICA (Michelle)", sex: "BIOLOGIA (Vinicius)" },
+        { time: "10:20", seg: "INTRO NUTRI (Anderson)", ter: "TEC E DIETE (Elaine)", qua: "GEOGRAFIA (Paulo Cerq)", qui: "EST.APROF (Núbia)", sex: "SOCIOLOGIA (Raabe)" },
+        { time: "11:10", seg: "INTRO NUTRI (Anderson)", ter: "TEC E DIETE (Elaine)", qua: "FÍSICA (Jean)", qui: "HISTÓRIA (Albione)", sex: "INGLÊS (Ivna)" },
+        { time: "13:00", seg: "BIOLOGIA (Vinicius)", ter: "PORTUGUÊS (Otávio)", qua: "---", qui: "GEOGRAFIA (Paulo Cerq)", sex: "---" },
+        { time: "13:40", seg: "BIOQ. ALIMEN (Anderson)", ter: "PORTUGUÊS (Otávio)", qua: "---", qui: "ARTE (Everton)", sex: "---" },
+        { time: "14:20", seg: "BIOQ. ALIMEN (Anderson)", ter: "ARTE (Otávio)", qua: "---", qui: "EST.APROF (Núbia)", sex: "---" },
+        { time: "15:20", seg: "MATEMÁTICA (Michelle)", ter: "EST.APROF (Núbia)", qua: "---", qui: "---", sex: "---" },
+        { time: "16:00", seg: "BIOSS.SB (Anderson)", ter: "EST APROF (Nubia)", qua: "---", qui: "---", sex: "---" }
+      ],
+      "1º SB T1": [
+        { time: "07:30", seg: "BIOLOGIA (Vinicius)", ter: "QUÍMICA (Daise)", qua: "INIC.CIET (Maianne)", qui: "FUND ANATOMIA (João Moura)", sex: "PROCED.EM SB (Graziela)" },
+        { time: "08:20", seg: "GEOGRAFIA (Paulo Cerq)", ter: "INSTR E MATER (Idelfonso)", qua: "EST.APROF (Dalet)", qui: "FUND ANATOMIA (João Moura)", sex: "SOCIOLOGIA (Raabe)" },
+        { time: "09:10", seg: "EST APROF (Dalet)", ter: "INSTR E MATER (Idelfonso)", qua: "EST.APROF (Dalet)", qui: "GEOGRAFIA (Paulo Cerq)", sex: "INTR.BUCAL (Graziela)" },
+        { time: "10:20", seg: "HIST.DA BA (Arlete)", ter: "ARTE (Everton)", qua: "ED.DIGT (Maianne)", qui: "PROJ.TECN.SOC (Élder)", sex: "ED.FÍSICA (Ademário)" },
+        { time: "11:10", seg: "HIST.DA BA (Arlete)", ter: "MATEMÁTICA (Núbia)", qua: "GEOGRAFIA (Paulo Cerq)", qui: "HISTÓRIA (Albione)", sex: "FÍSICA (Jean)" },
+        { time: "13:00", seg: "---", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "13:40", seg: "FUND.ARQ.CP (Tiago)", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "14:20", seg: "BIOLOGIA (Vinicius)", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "15:20", seg: "PROCED.EM SB (Graziela)", ter: "---", qua: "---", qui: "---", sex: "---" },
+        { time: "16:00", seg: "BIOSS.SB (Anderson)", ter: "---", qua: "---", qui: "---", sex: "---" }
+      ],
+      "1º SB T2": [
+        { time: "07:30", seg: "BIOSS.SB (Anderson)", ter: "INSTR E MATER (Idelfonso)", qua: "BIOLOGIA (Zifirino)", qui: "HIST.DA BA (Sâmio)", sex: "QUÍMICA (Daise)" },
+        { time: "08:20", seg: "BIOSS.SB (Anderson)", ter: "ARTE (Everton)", qua: "EST.APROF (Daise)", qui: "ED.DIGT (Maianne)", sex: "INTR.BUCAL (Graziela)" },
+        { time: "09:10", seg: "PROCED.EM SB (Graziela)", ter: "PORTUGUÊS (Mirian)", qua: "ED.FÍSICA (Ademario)", qui: "SOCIOLOGIA (Raabe)", sex: "EST.APROF (Daise)" },
+        { time: "10:20", seg: "PROCED.EM SB (Graziela)", ter: "ADM GERAL (Elenilton)", qua: "QUÍMICA (Daise)", qui: "HISTÓRIA (Albione)", sex: "FUND ANATOMIA (João Moura)" },
+        { time: "11:10", seg: "INTR BUCAL (Graziela)", ter: "EST.APROF (Ademário)", qua: "PROJ.TECN.SOC (Gean Rodrigo)", qui: "BIOLOGIA (Zifirino)", sex: "FUND ANATOMIA (João Moura)" },
+        { time: "13:00", seg: "HIST DA BA (Arlete)", ter: "INIC.CIET (Maianne)", qua: "EST 02 (Ivna)", qui: "QUIMICA (Daise)", sex: "HISTÓRIA (Albione)" },
+        { time: "13:40", seg: "BIOLOGIA (Vinicius)", ter: "MATEMATICA (Núbia)", qua: "---", qui: "FISICA (Jean)", sex: "SOCIOLOGIA (Raabe)" },
+        { time: "14:20", seg: "---", ter: "---", qua: "HISTORIA (Albione)", qui: "---", sex: "HIST.DA BA (Sâmio)" },
+        { time: "15:20", seg: "BIOSS.SB (Anderson)", ter: "---", qua: "EST 06 (Daise)", qui: "---", sex: "INGLÊS (Ivna)" },
+        { time: "16:00", seg: "BIOSS.SB (Anderson)", ter: "---", qua: "EST 06 (Daise)", qui: "---", sex: "ARTE (Everton)" }
+      ],
+      "2º A": [
+        { time: "07:30", seg: "PORTUGUÊS (Mirian)", ter: "EST 07 (Kátia)", qua: "QUIMICA (Daise)", qui: "INGLES (Ivna)", sex: "EST 03 (Ademario)" },
+        { time: "08:20", seg: "ED FISICA (Ademario)", ter: "MATEMÁTICA (Núbia)", qua: "GEOGRAFIA (Paulo Cerq)", qui: "MATEMATICA (Núbia)", sex: "EST 08 (Sâmio)" },
+        { time: "09:10", seg: "GEOGRAFIA (Paulo Cerq)", ter: "MATEMÁTICA (Núbia)", qua: "EST.APROF (Dalet)", qui: "ARTE (Everton)", sex: "EST 05 (Élder)" },
+        { time: "10:20", seg: "EST 03 (Ademario)", ter: "FILOSOFIA (Cristiano)", qua: "ED.DIGT (Dalet)", qui: "FILOSOFIA (Sâmio)", sex: "FILOSOFIA (Cristiano)" },
+        { time: "11:10", seg: "EST 07 (Katia)", ter: "ARTE (Everton)", qua: "PROJ.TECN.SOC (Élder)", qui: "HISTÓRIA (Albione)", sex: "QUIMICA (Daise)" },
+        { time: "13:00", seg: "EST 09 (Michelle)", ter: "MATEMATICA (Núbia)", qua: "---", qui: "FILOSOFIA (Sâmio)", sex: "---" },
+        { time: "13:40", seg: "EST 09 (Michelle)", ter: "MATEMATICA (Núbia)", qua: "---", qui: "SOCIOLOGIA (Raabe)", sex: "---" },
+        { time: "14:20", seg: "EST 01 (Mirian)", ter: "FÍSICA (Kátia)", qua: "---", qui: "PORTUGUÊS (Mirian)", sex: "---" },
+        { time: "15:20", seg: "EST 01 (Mirian)", ter: "PORTUGUÊS (Aryana)", qua: "---", qui: "PORTUGUÊS (Mirian)", sex: "EST 08 (Sâmio)" },
+        { time: "16:00", seg: "---", ter: "PORTUGUÊS (Aryana)", qua: "---", qui: "INGLES (Ivna)", sex: "---" }
+      ],
+      "2º ADM T1": [
+        { time: "07:30", seg: "GEOGRAFIA (Paulo Cerq)", ter: "EST 07 (Kátia)", qua: "PROJ TECN SOC (Élder)", qui: "FÍSICA (Jean)", sex: "INIC.CIET (Dalet)" },
+        { time: "08:20", seg: "MATEMÁTICA (Telma)", ter: "PORTUGUÊS (Mirian)", qua: "EST.APROF (Daise)", qui: "PROJ.TECN.SOC (Elder)", sex: "SIG (Rose)" },
+        { time: "09:10", seg: "MATEMÁTICA (Telma)", ter: "PORTUGUÊS (Mirian)", qua: "EST.APROF (Daise)", qui: "SOCIOLOGIA (Raabe)", sex: "FISICA (Jean)" },
+        { time: "10:20", seg: "ED.DIGT (Dalet)", ter: "PORTUGUÊS (Mirian)", qua: "QUÍMICA (Daise)", qui: "ED FISICA (Ademario)", sex: "EST 02 (Ivna)" },
+        { time: "11:10", seg: "ED.FÍSICA (Ademário)", ter: "ADM GERAL (Elenilton)", qua: "EST 05 (Élder)", qui: "HISTÓRIA (Albione)", sex: "MATEMÁTICA (Telma)" },
+        { time: "13:00", seg: "---", ter: "QUÍMICA (Daise)", qua: "---", qui: "HISTÓRIA (Sâmio)", sex: "PRAT PROF (Rose)" },
+        { time: "13:40", seg: "---", ter: "PORTUGUÊS (Mirian)", qua: "---", qui: "QUÍMICA (Daise)", sex: "PROJ.TECN.SOC (Élder)" },
+        { time: "14:20", seg: "---", ter: "SIG (Rose)", qua: "---", qui: "BIOLOGIA (Zaida)", sex: "FISICA (Jean)" },
+        { time: "15:20", seg: "---", ter: "ED.FISICA (Ademário)", qua: "---", qui: "SOCIOLOGIA (Raabe)", sex: "PROJ.TECN.SOC (Elder)" },
+        { time: "16:00", seg: "---", ter: "---", qua: "---", qui: "---", sex: "SIG (Rose)" }
+      ],
+      "2º ADM T2": [
+        { time: "07:30", seg: "ED.DIGT (Dalet)", ter: "ECN.MERC. (Rodrigo)", qua: "HISTÓRIA (Albione)", qui: "PROJ TECN.SOC (Elder)", sex: "FÍSICA (Jean)" },
+        { time: "08:20", seg: "PRAT PROF (Rose)", ter: "ECN.MERC (Rodrigo)", qua: "EST APROF (Ademario)", qui: "SOCIOLOGIA (Raabe)", sex: "HISTÓRIA (Albione)" },
+        { time: "09:10", seg: "MKT (Vanessa)", ter: "ADM GERAL (Elenilton)", qua: "EST.APROF (Ademario)", qui: "QUÍMICA (Daise)", sex: "FILOSOFIA (Sâmio)" },
+        { time: "10:20", seg: "MKT (Vanessa)", ter: "ECN.MERC (Rodrigo)", qua: "EST 04 (Telma)", qui: "HISTÓRIA (Albione)", sex: "FILOSOFIA (Sâmio)" },
+        { time: "11:10", seg: "GEOGRAFIA (Paulo Cerq)", ter: "EST.APROF (Ademário)", qua: "MKT (Vanessa)", qui: "BIOLOGIA (Zifirino)", sex: "MATEMÁTICA (Telma)" },
+        { time: "13:00", seg: "---", ter: "EST.APROF (Ademario)", qua: "EST 06 (Daise)", qui: "QUIMICA (Daise)", sex: "PRAT PROF (Rose)" },
+        { time: "13:40", seg: "---", ter: "MATEMATICA (Núbia)", qua: "EST 06 (Daise)", qui: "FISICA (Jean)", sex: "INGLÊS (Ivna)" },
+        { time: "14:20", seg: "---", ter: "BIOLOGIA (Zaida)", qua: "---", qui: "PORTUGUÊS (Mirian)", sex: "SOCIOLOGIA (Raabe)" },
+        { time: "15:20", seg: "---", ter: "EST.APROF (Ademario)", qua: "---", qui: "FILOSOFIA (Sâmio)", sex: "SIG (Rose)" },
+        { time: "16:00", seg: "---", ter: "EST APROF (Ademario)", qua: "---", qui: "SOCIOLOGIA (Raabe)", sex: "FISICA (Jean)" }
+      ],
+      "2º INFO T1": [
+        { time: "07:30", seg: "RED.CMP (Tiago)", ter: "ADM GERAL (Elenilton)", qua: "ALGRT (Izael)", qui: "PORTUGUÊS (Mirian)", sex: "PRAT PROF (Izael)" },
+        { time: "08:20", seg: "RED.CMP (Tiago)", ter: "EST.APROF (Ademário)", qua: "DSGN.INTERF (Disney)", qui: "PORTUGUÊS (Mirian)", sex: "ED.DIGT (Dalet)" },
+        { time: "09:10", seg: "BANCO DE DADOS (Tiago)", ter: "ECN.MERC. (Rodrigo)", qua: "FÍSICA (Jean)", qui: "FILOSOFIA (Sâmio)", sex: "DSGN.INTERF (Disney)" },
+        { time: "10:20", seg: "MATEMÁTICA (Telma)", ter: "QUÍMICA (Daise)", qua: "PROJ.TECN.SOC (Élder)", qui: "INIC.CIET (Maianne)", sex: "QUÍMICA (Daise)" },
+        { time: "11:10", seg: "MATEMÁTICA (Telma)", ter: "BANCO DE DADOS (Tiago)", qua: "PRAT PROF (Izael)", qui: "FÍSICA (Jean)", sex: "MATEMÁTICA (Telma)" },
+        { time: "13:00", seg: "---", ter: "PORTUGUÊS (Mirian)", qua: "HISTORIA (Albione)", qui: "PORTUGUÊS (Otávio)", sex: "PRAT PROF (Rose)" },
+        { time: "13:40", seg: "---", ter: "PORTUGUÊS (Mirian)", qua: "PRAT PROF (Izael)", qui: "HISTORIA (Albione)", sex: "ARTE (Everton)" },
+        { time: "14:20", seg: "---", ter: "QUÍMICA (Daise)", qua: "GEOGRAFIA (Cristiano)", qui: "FILOSOFIA (Sâmio)", sex: "HISTÓRIA (Albione)" },
+        { time: "15:20", seg: "---", ter: "---", qua: "PROJ.TECN.SOC (Dalet)", qui: "---", sex: "PROJ.TECN.SOC (Élder)" },
+        { time: "16:00", seg: "---", ter: "---", qua: "---", qui: "---", sex: "SIG (Rose)" }
+      ],
+      "2º INFO T2": [
+        { time: "07:30", seg: "PRAT PROF (Izael)", ter: "GEOGRAFIA (Cristiano)", qua: "ED.DIGT (Dalet)", qui: "HISTÓRIA (Albione)", sex: "INST.MANT (Disney)" },
+        { time: "08:20", seg: "RED.CMP (Francismar)", ter: "BANCO DE DADOS (Tiago)", qua: "INIC.CIET (Daise)", qui: "HISTÓRIA (Albione)", sex: "RED.CMP (Francismar)" },
+        { time: "09:10", seg: "QUÍMICA (Kátia)", ter: "EST.APROF (Ademário)", qua: "INGLÊS (Ivna)", qui: "ED.FISICA (Ademário)", sex: "ALGRT (Izael)" },
+        { time: "10:20", seg: "BANCO DE DADOS (Tiago)", ter: "FISICA (Jean)", qua: "INST.MANT (Disney)", qui: "APROF (Sâmio)", sex: "DSGN.INTERF (Disney)" },
+        { time: "11:10", seg: "PROJ.TECN.SOC (Dalet)", ter: "GEOGRAFIA (Cristiano)", qua: "FÍSICA (Jean)", qui: "HISTÓRIA (Albione)", sex: "ALGRT (Izael)" },
+        { time: "13:00", seg: "---", ter: "---", qua: "BIOLOGIA (Zifirino)", qui: "QUÍMICA (Daise)", sex: "MATEMÁTICA (Telma)" },
+        { time: "13:40", seg: "---", ter: "ARTE (Everton)", qua: "BIOLOGIA (Zifirino)", qui: "BIOLOGIA (Zaida)", sex: "INGLÊS (Ivna)" },
+        { time: "14:20", seg: "---", ter: "PORTUGUÊS (Mirian)", qua: "INST.MANT (Disney)", qui: "INGLES (Ivna)", sex: "INGLÊS (Ivna)" },
+        { time: "15:20", seg: "---", ter: "PORTUGUÊS (Mirian)", qua: "INST.MANT (Disney)", qui: "INIC.CIET (Maianne)", sex: "INGLÊS (Ivna)" },
+        { time: "16:00", seg: "---", ter: "ARTE (Everton)", qua: "---", qui: "INGLÊS (Ivna)", sex: "FÍSICA (Jean)" }
+      ],
+      "2º SB": [
+        { time: "07:30", seg: "INTR.BUCAL (Graziela)", ter: "PRAT PROF (João Moura)", qua: "---", qui: "INSTR E MATER (Idelfonso)", sex: "HISTÓRIA (Albione)" },
+        { time: "08:20", seg: "INTR.BUCAL (Graziela)", ter: "PRAT PROF (João Moura)", qua: "---", qui: "INSTR E MATER (Idelfonso)", sex: "ED.FISICA (Ademário)" },
+        { time: "09:10", seg: "ETIC PROF (Elaine)", ter: "FARMACO (Elaine)", qua: "---", qui: "BIOLOGIA (Zaida)", sex: "FILOSOFIA (Sâmio)" },
+        { time: "10:20", seg: "ETIC PROF (Elaine)", ter: "MATEMÁTICA (Núbia)", qua: "---", qui: "BIOLOGIA (Zaida)", sex: "SOCIOLOGIA (Raabe)" },
+        { time: "11:10", seg: "FARMACO (Elaine)", ter: "QUÍMICA (Kátia)", qua: "---", qui: "ARTE (Everton)", sex: "MATEMÁTICA (Telma)" },
+        { time: "13:00", seg: "PORTUGUÊS (Mirian)", ter: "---", qua: "---", qui: "EST.APROF (Élder)", sex: "---" },
+        { time: "13:40", seg: "PORTUGUÊS (Mirian)", ter: "---", qua: "---", qui: "EST.APROF (Élder)", sex: "---" },
+        { time: "14:20", seg: "QUÍMICA (Kátia)", ter: "---", qua: "---", qui: "INGLÊS (Ivna)", sex: "ARTE (Everton)" },
+        { time: "15:20", seg: "PROCED.EM SB (Graziela)", ter: "---", qua: "---", qui: "INIC.CIET (Maianne)", sex: "EST.APROF (Élder)" },
+        { time: "16:00", seg: "PROCED.EM SB (Graziela)", ter: "---", qua: "---", qui: "MATEMÁTICA (Núbia)", sex: "---" }
+      ],
+      "3º A": [
+        { time: "07:30", seg: "PORTUGUÊS (Júnior)", ter: "EST 07 (Núbia)", qua: "SOCIOLOGIA (Raabe)", qui: "ARTE (Everton)", sex: "FILOSOFIA (Sâmio)" },
+        { time: "08:20", seg: "PORTUGUÊS (Júnior)", ter: "ARTE (Everton)", qua: "GEOGRAFIA (Cristiano)", qui: "BIOLOGIA (Zaida)", sex: "EST 06 (Daise)" },
+        { time: "09:10", seg: "EST 01 (Júnior)", ter: "PORTUGUÊS (Júnior)", qua: "PRAT PROF (Vanessa)", qui: "EST 07 (Núbia)", sex: "MATEMATICA (Telma)" },
+        { time: "10:20", seg: "QUIMICA (Kátia)", ter: "PORTUGUÊS (Júnior)", qua: "MATEMÁTICA (Telma)", qui: "EST 09 (Michelle)", sex: "GEOGRAFIA (Cristiano)" },
+        { time: "11:10", seg: "EST 09 (Michelle)", ter: "EST 01 (Júnior)", qua: "ED FISICA (Ademario)", qui: "FISICA (Jean)", sex: "EST 03 (Vinicius)" },
+        { time: "13:00", seg: "EST 08 (Kátia)", ter: "BIOLOGIA (Zaida)", qua: "INGLES (Ivna)", qui: "INGLES (Ivna)", sex: "HISTORIA (Albione)" },
+        { time: "13:40", seg: "EST 08 (Kátia)", ter: "QUIMICA (Kátia)", qua: "MATEMÁTICA (Telma)", qui: "INGLES (Ivna)", sex: "EST 06 (Daise)" },
+        { time: "14:20", seg: "EST 04 (Telma)", ter: "EST 02 (Maianne)", qua: "PROJ EMPRE SOC (Dalet)", qui: "INGLÊS (Ivna)", sex: "---" },
+        { time: "15:20", seg: "EST 04 (Telma)", ter: "FILOSOFIA (Sâmio)", qua: "---", qui: "ED FISICA (Ademário)", sex: "EST 06 (Daise)" },
+        { time: "16:00", seg: "---", ter: "---", qua: "---", qui: "---", sex: "---" }
+      ],
+      "3º B": [
+        { time: "07:30", seg: "QUIMICA (Kátia)", ter: "PORTUGUÊS (Júnior)", qua: "GEOGRAFIA (Cristiano)", qui: "EST 07 (Núbia)", sex: "EST 03 (Vinicius)" },
+        { time: "08:20", seg: "QUIMICA (Kátia)", ter: "PORTUGUÊS (Júnior)", qua: "SOCIOLOGIA (Raabe)", qui: "FILOSOFIA (Sâmio)", sex: "GEOGRAFIA (Cristiano)" },
+        { time: "09:10", seg: "EST 03 (Vinicius)", ter: "BIOLOGIA (Zaida)", qua: "PRAT PROF (Vanessa)", qui: "EST 02 (Maianne)", sex: "INGLES (Ivna)" },
+        { time: "10:20", seg: "PORTUGUÊS (Júnior)", ter: "EST 08 (Kátia)", qua: "MATEMÁTICA (Telma)", qui: "ARTE (Everton)", sex: "EST 03 (Vinicius)" },
+        { time: "11:10", seg: "PORTUGUÊS (Júnior)", ter: "EST 06 (Daise)", qua: "ED FISICA (Ademario)", qui: "EST 05 (Èlder)", sex: "FILOSOFIA (Sâmio)" },
+        { time: "13:00", seg: "MATEMATICA (Telma)", ter: "FISICA (Jean)", qua: "HISTÓRIA (Albione)", qui: "EST 09 (Michelle)", sex: "EST 05 (Élder)" },
+        { time: "13:40", seg: "MATEMATICA (Telma)", ter: "BIOLOGIA (Zaida)", qua: "GEOGRAFIA (Cristiano)", qui: "ED FISICA (Ademário)", sex: "EST 04 (Telma)" },
+        { time: "14:20", seg: "EST 09 (Michelle)", ter: "ARTE (Everton)", qua: "---", qui: "EST 01 (Mirian)", sex: "---" },
+        { time: "15:20", seg: "EST 08 (Kátia)", ter: "EST 02 (Maianne)", qua: "---", qui: "EST 01 (Mirian)", sex: "EST 07 (Núbia)" },
+        { time: "16:00", seg: "---", ter: "---", qua: "---", qui: "---", sex: "---" }
+      ],
+      "3º ADM": [
+        { time: "07:30", seg: "ADM MERCAD (Vanessa)", ter: "PRAT PROF (Vanessa)", qua: "PRAT PROF (Vanessa)", qui: "GEOGRAFIA (Cristiano)", sex: "MATEMÁTICA (Telma)" },
+        { time: "08:20", seg: "ADM MERCAD (Vanessa)", ter: "SIG (Elenilton)", qua: "PRAT PROF (Vanessa)", qui: "GEOGRAFIA (Cristiano)", sex: "MATEMÁTICA (Telma)" },
+        { time: "09:10", seg: "ADM III SETOR (Rose)", ter: "PRÁT.INTGR (Maianne)", qua: "HISTORIA (Albione)", qui: "GOL (Elenilton)", sex: "FÍSICA (Jean)" },
+        { time: "10:20", seg: "ADM III SETOR (Rose)", ter: "BIOLOGIA (Zaida)", qua: "HISTÓRIA (Albione)", qui: "GOL (Elenilton)", sex: "PROJ EMPRE SOC (Dalet)" },
+        { time: "11:10", seg: "PRAT PROF (Vanessa)", ter: "BIOLOGIA (Zaida)", qua: "GEOGRAFIA (Cristiano)", qui: "PRÁT.INTGR (Maianne)", sex: "PROJ EMPRE SOC (Dalet)" },
+        { time: "13:00", seg: "---", ter: "---", qua: "EST 05 (Élder)", qui: "SIG (Elenilton)", sex: "---" },
+        { time: "13:40", seg: "---", ter: "---", qua: "EST 04 (Telma)", qui: "DESENV. TEC (Aryana)", sex: "---" },
+        { time: "14:20", seg: "---", ter: "---", qua: "DIR.APLI (Gean Rodrigo)", qui: "PORTUGUÊS (Élder)", sex: "---" },
+        { time: "15:20", seg: "---", ter: "---", qua: "SOCIOLOGIA (Raabe)", qui: "PORTUGUÊS (Élder)", sex: "---" },
+        { time: "16:00", seg: "---", ter: "---", qua: "MATEMATICA (Telma)", qui: "HISTÓRIA (Albione)", sex: "---" }
+      ],
+      "3º INFO": [
+        { time: "07:30", seg: "MATEMÁTICA (Telma)", ter: ".....", qua: "MATEMÁTICA (Telma)", qui: "BIOLOGIA (Zaida)", sex: "INTE PRG.WEB (Francismar)" },
+        { time: "08:20", seg: "PROJ EMPRE SOC (Dalet)", ter: "BIOLOGIA (Zaida)", qua: "MATEMÁTICA (Telma)", qui: "FÍSICA (Jean)", sex: "Lóg. Tec. Prgr (Izael)" },
+        { time: "09:10", seg: "PRAT PROF (Francismar)", ter: "S.S.RED (Tiago)", qua: "SOCIOLOGIA (Raabe)", qui: "FÍSICA (Jean)", sex: "PRAT PROF (Francismar)" },
+        { time: "10:20", seg: "PRAT PROF (Francismar)", ter: "S.S.RED (Tiago)", qua: "ED FISICA (Ademario)", qui: "SOCIOLOGIA (Raabe)", sex: "HISTÓRIA (Albione)" },
+        { time: "11:10", seg: "INTE.PRG.WEB (Francismar)", ter: "GEOGRAFIA (Cristiano)", qua: "INGLES (Ivna)", qui: "SOCIOLOGIA (Raabe)", sex: "PRAT PROF (Francismar)" },
+        { time: "13:00", seg: "---", ter: "---", qua: "DIR APLI (Gean Rodrigo)", qui: "PRÁT.INTGR (Maianne)", sex: "---" },
+        { time: "13:40", seg: "---", ter: "---", qua: "Lóg. Tec.Prgr (Izael)", qui: "PRÁT.INTGR (Maianne)", sex: "---" },
+        { time: "14:20", seg: "---", ter: "---", qua: "PRG.VISUAL (Disney)", qui: "DESENV. TEC (Aryana)", sex: "---" },
+        { time: "15:20", seg: "---", ter: "---", qua: "HSST (Zifirino)", qui: "HISTÓRIA (Albione)", sex: "---" },
+        { time: "16:00", seg: "---", ter: "---", qua: "HSST (Zifirino)", qui: "PORTUGUÊS (Elder)", sex: "---" }
+      ]
+    };
+
+    let selectedScheduleDayKey = 'seg';
+
+    function selectScheduleDay(dayKey, btnElement) {
+      selectedScheduleDayKey = dayKey;
+      document.querySelectorAll('.day-schedule-btn').forEach(btn => btn.classList.remove('active'));
+      if(btnElement) btnElement.classList.add('active');
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const selectedTurma = document.getElementById('turma-select').value;
+      const container = document.getElementById('schedule-cards-container');
+      container.innerHTML = '';
+
+      const data = schedules[selectedTurma] || [];
+      data.forEach(row => {
+        const card = document.createElement('div');
+        card.className = 'custom-card-item';
+        card.innerHTML = `
+          <div class="custom-card-header">
+            <span class="time">${row.time}</span>
+            <span class="title">📖 Aula</span>
+          </div>
+          <div class="custom-card-body">${row[selectedScheduleDayKey]}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function renderPosts() {
+      const feed = document.getElementById('mural-feed');
+      
+      const { data: posts, error } = await _supabase
+        .from('avisos')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        feed.innerHTML = '<div class="empty-msg">Erro ao carregar mensagens do banco de dados. Certifique-se de que a tabela "avisos" foi criada no SQL Editor do Supabase.</div>';
+        return;
+      }
+
+      if (!posts || posts.length === 0) {
+        feed.innerHTML = '<div class="empty-msg">Nenhum aviso publicado ainda.</div>';
+        return;
+      }
+
+      feed.innerHTML = '';
+      posts.forEach(post => {
+        const dateObj = new Date(post.created_at);
+        const dataFormatada = dateObj.toLocaleDateString('pt-BR') + ' às ' + dateObj.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+
+        const article = document.createElement('article');
+        article.className = 'insta-post';
+
+        article.innerHTML = `
+          <div class="post-header">
+            <div class="post-author-info">
+              <div class="post-avatar">DIR</div>
+              <div>
+                <div class="post-author">${post.autor}</div>
+                <div class="post-date">${dataFormatada}</div>
+              </div>
+            </div>
+            <button class="btn-delete" onclick="excluirPost('${post.id}')">🗑️ Excluir</button>
+          </div>
+          <div class="post-caption">${post.texto}</div>
+        `;
+
+        feed.appendChild(article);
+      });
+    }
+
+    document.getElementById('form-publicar').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const autor = document.getElementById('autor-input').value.trim();
+      const texto = document.getElementById('texto-input').value.trim();
+
+      const { error } = await _supabase
+        .from('avisos')
+        .insert([{ autor: autor || 'Direção Escolar', texto: texto }]);
+
+      if (error) {
+        alert('Erro ao publicar aviso: ' + error.message);
+        return;
+      }
+
+      document.getElementById('texto-input').value = '';
+      alert('Mensagem enviada com sucesso para o Supabase!');
+      
+      renderPosts();
+      showPage('avisos');
+    });
+
+    async function excluirPost(id) {
+      if (confirm('Deseja excluir esta mensagem?')) {
+        const { error } = await _supabase
+          .from('avisos')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Erro ao excluir: ' + error.message);
+          return;
+        }
+
+        renderPosts();
+      }
+    }
+
+    renderSchedule();
+    renderPosts();
+  </script>
+</body>
+</html>
